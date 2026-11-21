@@ -156,7 +156,8 @@ static void run_rr(int verbose, double *avg_tat, double *avg_wt) {
         
             for (int i = 0; i < n; i++)
                 if (!in_q[i] && jobs[i].status != STATUS_COMPLETED && jobs[i].arrival_time <= time) {
-                    q[tail++] = i; in_q[i] = 1;
+                    q[tail++] = i;
+                    in_q[i] = 1;
                 }
         
             continue;
@@ -176,7 +177,8 @@ static void run_rr(int verbose, double *avg_tat, double *avg_wt) {
         /* Enqueue jobs that arrived during this time slice */
         for (int i = 0; i < n; i++) {
             if (!in_q[i] && jobs[i].status != STATUS_COMPLETED && jobs[i].arrival_time <= time) {
-                q[tail++] = i; in_q[i] = 1;
+                q[tail++] = i;
+                in_q[i] = 1;
             }
         }
 
@@ -310,7 +312,7 @@ static void *producer_thread(void *arg) {
 
         snprintf(log_q.messages[log_q.tail], 128, "EVENT [Producer-%d | Seq-%d]: Job worker heartbeat normal", id, i);
 
-        log_q.tail = (log_q.tail + 1) % QUEUE_CAPACITY;
+        log_q.tail = (log_q.tail + 1)%QUEUE_CAPACITY;
         log_q.count++;
         
         printf("[PRODUCER-%d] Enqueued event %d (Queue size: %d/%d)\n", id, i, log_q.count, QUEUE_CAPACITY);
@@ -334,6 +336,7 @@ static void *consumer_thread(void *arg) {
     
     if (!fp) {
         perror("fopen log");
+
         return NULL;
     }
 
@@ -356,7 +359,7 @@ static void *consumer_thread(void *arg) {
         
         strncpy(msg, log_q.messages[log_q.head], sizeof(msg));
         
-        log_q.head = (log_q.head + 1) % QUEUE_CAPACITY;
+        log_q.head = (log_q.head + 1)%QUEUE_CAPACITY;
         log_q.count--;
         
         printf("[CONSUMER] Flushed to %s -> %s (Queue size: %d/%d)\n", LOG_FILE, msg, log_q.count, QUEUE_CAPACITY);
@@ -383,6 +386,7 @@ static void run_logger_demo(void) {
     memset(&log_q, 0, sizeof(log_q));
     
     pthread_mutex_init(&log_q.mutex, NULL);
+    
     pthread_cond_init(&log_q.not_full, NULL);
     pthread_cond_init(&log_q.not_empty, NULL);
 
@@ -400,13 +404,17 @@ static void run_logger_demo(void) {
     pthread_join(prod2, NULL);
 
     pthread_mutex_lock(&log_q.mutex);
+    
     log_q.done = 1;
+    
     pthread_cond_signal(&log_q.not_empty);
+    
     pthread_mutex_unlock(&log_q.mutex);
 
     pthread_join(cons, NULL);
     
     pthread_mutex_destroy(&log_q.mutex);
+    
     pthread_cond_destroy(&log_q.not_full);
     pthread_cond_destroy(&log_q.not_empty);
     
@@ -599,11 +607,11 @@ static void run_worker_demo(int simulate_failure) {
 
     if (pid == 0) {
         if (!simulate_failure) {
-            printf("[WORKER PID=%d] Executing matrix job simulation... Completed normally.\n", getpid());
+            printf("[WORKER PID = %d] Executing matrix job simulation... Completed normally.\n", getpid());
     
             _exit(0);
         } else {
-            printf("[WORKER PID=%d] [SIMULATED FAILURE] Encountered synthetic dataset corruption; exiting with code 42.\n", getpid());
+            printf("[WORKER PID = %d] [SIMULATED FAILURE] Encountered synthetic dataset corruption; exiting with code 42.\n", getpid());
             
             _exit(42);
         }
@@ -616,9 +624,9 @@ static void run_worker_demo(int simulate_failure) {
             int code = WEXITSTATUS(status);
         
             if (code == 0) {
-                printf("[SUPERVISOR] Child PID=%d exited normally with status=%d (STATUS_COMPLETED).\n", pid, code);
+                printf("[SUPERVISOR] Child PID = %d exited normally with status = %d (STATUS_COMPLETED).\n", pid, code);
             } else {
-                printf("[SUPERVISOR] [SIMULATED FAILURE DETECTED] Child PID=%d exited abnormally with non-zero code=%d (STATUS_FAILED).\n", pid, code);
+                printf("[SUPERVISOR] [SIMULATED FAILURE DETECTED] Child PID = %d exited abnormally with non-0 code = %d (STATUS_FAILED).\n", pid, code);
             }
         } else if (WIFSIGNALED(status)) {
             printf("[SUPERVISOR] Child PID = %d terminated by signal %d.\n", pid, WTERMSIG(status));
@@ -665,7 +673,7 @@ static void run_rlimit_demo(void) {
         if (WIFSIGNALED(status)) {
             int sig = WTERMSIG(status);
         
-            printf("[SUPERVISOR] Observed Effect: Worker PID=%d was terminated by kernel signal %d (%s) for exceeding RLIMIT_CPU.\n", pid, sig, strsignal(sig));
+            printf("[SUPERVISOR] Observed Effect: Worker PID = %d was terminated by kernel signal %d (%s) for exceeding RLIMIT_CPU.\n", pid, sig, strsignal(sig));
         }
     }
 }
@@ -753,7 +761,7 @@ int main(int argc, char *argv[]) {
         
         if (!validate_job(&j)) return EXIT_FAILURE;
         
-        printf("[VALIDATED] Job J%d (Arrival=%d, Burst=%d, Priority=%d) is valid.\n", j.job_id, j.arrival_time, j.cpu_burst, j.priority);
+        printf("[VALIDATED] Job J%d (Arrival = %d, Burst = %d, Priority = %d) is valid.\n", j.job_id, j.arrival_time, j.cpu_burst, j.priority);
     } else if (strcmp(cmd, "all") == 0) {
         printf("========================================================\n");
         printf("   CAMPUSCOMPUTE INTEGRATED SYSTEM DEMONSTRATION\n");

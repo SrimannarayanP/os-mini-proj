@@ -4,6 +4,7 @@
 #ifndef CAMPUS_COMPUTE_H
 
 #define CAMPUS_COMPUTE_H
+#define _DEFAULT_SOURCE
 #define _POSIX_C_SOURCE 200809L
 
 
@@ -30,6 +31,7 @@
 #define SEM_NAME "/cc_sem_v1"
 #define RR_QUANTUM 3
 
+
 typedef enum {
     STATUS_READY = 0,
     STATUS_RUNNING,
@@ -40,7 +42,7 @@ typedef enum {
 /* FR1: Job representation and process lifecycle */
 typedef struct {
     /* Lower integer value = higher priority */
-    int arrival_time, completion_time, cpu_burst, job_id, priority, remaining_time, turnaround_time, waiting_time;
+    int job_id, arrival_time, cpu_burst, remaining_time, priority, completion_time, turnaround_time, waiting_time;
     JobStatus status;
 } Job;
 
